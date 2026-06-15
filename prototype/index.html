@@ -78,6 +78,7 @@
       color: var(--ink);
       font-size: 12px;
       font-weight: 800;
+      background: transparent;
     }
 
     .screen.is-dark .status {
@@ -103,6 +104,13 @@
     .view.dark {
       color: var(--white);
       background: var(--black);
+    }
+
+    .view[data-view="welcome"],
+    .view[data-view="subscribe"] {
+      height: 100%;
+      margin-top: -38px;
+      padding-top: 0;
     }
 
     h1,
@@ -187,15 +195,15 @@
 
     .hero {
       position: relative;
-      min-height: calc(100% + 146px);
-      margin: -38px -18px -108px;
-      padding: 58px 22px 34px;
+      min-height: 100%;
+      margin: 0 -18px -108px;
+      padding: 86px 22px 34px;
       display: flex;
       flex-direction: column;
-      justify-content: end;
+      justify-content: space-between;
       background:
-        linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.78)),
-        url("assets/private-court.png") center / cover;
+        linear-gradient(180deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.08) 44%, rgba(0, 0, 0, 0.78)),
+        url("assets/private-court.png") center bottom / cover;
     }
 
     .hero::after {
@@ -209,6 +217,9 @@
     .hero-content {
       position: relative;
       z-index: 1;
+      display: grid;
+      min-height: calc(100% - 20px);
+      align-content: space-between;
     }
 
     .hero h1 {
@@ -464,8 +475,8 @@
     }
 
     .membership {
-      min-height: calc(100% + 146px);
-      margin: -38px -18px -108px;
+      min-height: 100%;
+      margin: 0 -18px -108px;
       padding: 58px 22px 126px;
       color: var(--white);
       background:
