@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Court Method Prototype</title>
+  <style>
+    :root {
+      --ink: #151713;
+      --soft-ink: #42453f;
+      --muted: #76786f;
+      --ivory: #f4f0e6;
+      --paper: #fbf8ef;
+      --line: #d8cfbd;
+      --black: #090b09;
+      --charcoal: #171a16;
+      --green: #173f32;
+      --green-2: #285846;
+      --brass: #b8975c;
+      --clay: #a95f3c;
+      --white: #fffdf6;
+      --shadow: 0 34px 90px rgba(0, 0, 0, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(184, 151, 92, 0.18), transparent 36%),
+        linear-gradient(225deg, rgba(23, 63, 50, 0.34), transparent 42%),
+        #11120f;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+    }
+
+    .workspace {
+      width: min(1120px, 100%);
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 38px;
+      align-items: center;
+    }
+
+    .phone {
+      width: 390px;
+      height: 820px;
+      padding: 12px;
+      border-radius: 44px;
+      background: linear-gradient(145deg, #050605, #23261f);
+      border: 1px solid rgba(255, 253, 246, 0.14);
+      box-shadow: var(--shadow);
+    }
+
+    .screen {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      border-radius: 32px;
+      background: var(--paper);
+    }
+
+    .status {
+      position: relative;
+      z-index: 4;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .screen.is-dark .status {
+      color: var(--white);
+    }
+
+    .view {
+      display: none;
+      height: calc(100% - 38px);
+      padding: 18px 18px 108px;
+      overflow: auto;
+      scrollbar-width: none;
+    }
+
+    .view::-webkit-scrollbar {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .view.dark {
+      color: var(--white);
+      background: var(--black);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1,
+    h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      font-size: 42px;
+      line-height: 0.98;
+      max-width: 320px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: 26px;
+      line-height: 1.06;
+      margin-bottom: 12px;
+    }
+
+    h3 {
+      font-size: 15px;
+      line-height: 1.22;
+      font-weight: 850;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.48;
+    }
+
+    .dark p {
+      color: rgba(255, 253, 246, 0.72);
+    }
+
+    .brand {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .eyebrow {
+      color: var(--brass);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      margin-bottom: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--black);
+      color: var(--brass);
+      border: 1px solid rgba(184, 151, 92, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .hero {
+      position: relative;
+      min-height: calc(100% + 146px);
+      margin: -38px -18px -108px;
+      padding: 58px 22px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.78)),
+        url("assets/private-court.png") center / cover;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(255, 253, 246, 0.08);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 {
+      color: var(--white);
+      text-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero p {
+      max-width: 306px;
+      color: rgba(255, 253, 246, 0.78);
+    }
+
+    .cta-row {
+      display: grid;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    button {
+      border: 0;
+      min-height: 50px;
+      border-radius: 8px;
+      padding: 0 16px;
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      color: var(--black);
+      background: var(--brass);
+    }
+
+    button.secondary {
+      color: var(--white);
+      background: rgba(255, 253, 246, 0.08);
+      border: 1px solid rgba(255, 253, 246, 0.24);
+    }
+
+    button.light-secondary {
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--line);
+    }
+
+    button.icon {
+      width: 42px;
+      height: 42px;
+      min-height: 42px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      color: var(--ink);
+      background: rgba(255, 253, 246, 0.84);
+      border: 1px solid var(--line);
+      font-size: 20px;
+    }
+
+    .dark button.icon {
+      color: var(--white);
+      background: rgba(255, 253, 246, 0.09);
+      border-color: rgba(255, 253, 246, 0.16);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 22px 0 12px;
+    }
+
+    .small-link {
+      color: var(--brass);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .atelier-panel {
+      position: relative;
+      overflow: hidden;
+      min-height: 154px;
+      border-radius: 8px;
+      padding: 18px;
+      color: var(--white);
+      background:
+        linear-gradient(90deg, rgba(9, 11, 9, 0.86), rgba(9, 11, 9, 0.24)),
+        url("assets/private-court.png") center / cover;
+      margin-bottom: 18px;
+    }
+
+    .atelier-panel p {
+      max-width: 230px;
+      color: rgba(255, 253, 246, 0.74);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      border-top: 1px solid rgba(255, 253, 246, 0.24);
+      padding-top: 8px;
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--brass);
+      font-size: 18px;
+    }
+
+    .stat span {
+      color: rgba(255, 253, 246, 0.68);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow: auto;
+      margin-bottom: 14px;
+    }
+
+    .tab {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: transparent;
+      color: var(--soft-ink);
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .tab.active {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    .card {
+      background: rgba(255, 253, 246, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .dark .card {
+      background: rgba(255, 253, 246, 0.06);
+      border-color: rgba(255, 253, 246, 0.15);
+    }
+
+    .lesson {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .thumb {
+      position: relative;
+      height: 76px;
+      overflow: hidden;
+      border-radius: 8px;
+      background:
+        linear-gradient(150deg, rgba(9, 11, 9, 0.24), rgba(9, 11, 9, 0.62)),
+        url("assets/private-court.png") center / cover;
+    }
+
+    .thumb.alt {
+      background:
+        linear-gradient(150deg, rgba(169, 95, 60, 0.2), rgba(9, 11, 9, 0.7)),
+        url("assets/private-court.png") center / cover;
+    }
+
+    .play {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(251, 248, 239, 0.88);
+      color: var(--black);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .meta {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 9px;
+    }
+
+    .pill {
+      color: var(--soft-ink);
+      background: rgba(184, 151, 92, 0.16);
+      border: 1px solid rgba(184, 151, 92, 0.2);
+      border-radius: 999px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .dark .pill {
+      color: var(--white);
+      background: rgba(184, 151, 92, 0.18);
+      border-color: rgba(184, 151, 92, 0.26);
+    }
+
+    .video-panel {
+      position: relative;
+      height: 250px;
+      overflow: hidden;
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(9, 11, 9, 0.08), rgba(9, 11, 9, 0.72)),
+        url("assets/private-court.png") center / cover;
+      display: flex;
+      align-items: end;
+      padding: 16px;
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+
+    .view[data-view="feedback"] .video-panel {
+      height: 190px;
+    }
+
+    .video-panel span {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--black);
+      background: var(--brass);
+      font-weight: 900;
+    }
+
+    .price {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 44px;
+      line-height: 1;
+      color: var(--white);
+      margin: 12px 0 4px;
+    }
+
+    .membership {
+      min-height: calc(100% + 146px);
+      margin: -38px -18px -108px;
+      padding: 58px 22px 126px;
+      color: var(--white);
+      background:
+        linear-gradient(180deg, rgba(9, 11, 9, 0.74), rgba(9, 11, 9, 0.96)),
+        url("assets/private-court.png") center / cover;
+    }
+
+    .membership-card {
+      border: 1px solid rgba(184, 151, 92, 0.44);
+      border-radius: 8px;
+      padding: 18px;
+      background: rgba(255, 253, 246, 0.08);
+      margin-top: 18px;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .check {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 8px;
+      align-items: start;
+      color: rgba(255, 253, 246, 0.86);
+      font-size: 14px;
+    }
+
+    .upload-box {
+      min-height: 176px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 22px;
+      background:
+        linear-gradient(180deg, rgba(9, 11, 9, 0.26), rgba(9, 11, 9, 0.72)),
+        url("assets/private-court.png") center / cover;
+      border-radius: 8px;
+      border: 1px solid rgba(184, 151, 92, 0.38);
+      margin: 16px 0;
+      color: var(--white);
+    }
+
+    .upload-box p {
+      color: rgba(255, 253, 246, 0.72);
+    }
+
+    .field {
+      width: 100%;
+      min-height: 94px;
+      resize: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      font: inherit;
+      font-size: 14px;
+      background: rgba(255, 253, 246, 0.78);
+      color: var(--ink);
+      margin-top: 12px;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--black);
+      color: var(--brass);
+      border: 1px solid rgba(184, 151, 92, 0.42);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .coach-note {
+      border-left: 3px solid var(--brass);
+      padding-left: 12px;
+      margin-top: 14px;
+    }
+
+    .bottom-nav {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      height: 64px;
+      border: 1px solid rgba(21, 23, 19, 0.1);
+      border-radius: 16px;
+      background: rgba(251, 248, 239, 0.88);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 8px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.15);
+    }
+
+    .nav-item {
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--black);
+      background: rgba(184, 151, 92, 0.2);
+    }
+
+    .nav-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .prototype-notes {
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      color: var(--white);
+    }
+
+    .note-panel {
+      background: rgba(255, 253, 246, 0.08);
+      border: 1px solid rgba(255, 253, 246, 0.14);
+      border-radius: 8px;
+      padding: 22px;
+      backdrop-filter: blur(18px);
+    }
+
+    .note-panel h2 {
+      margin-bottom: 8px;
+    }
+
+    .note-panel p,
+    .flow-list {
+      color: rgba(255, 253, 246, 0.72);
+    }
+
+    .flow-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 18px;
+        place-items: start center;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .phone {
+        width: min(390px, 100%);
+        height: 780px;
+        margin: 0 auto;
+      }
+
+      .prototype-notes {
+        order: -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="workspace">
+    <section class="phone" aria-label="Clickable mobile prototype">
+      <div class="screen is-dark">
+        <div class="status">
+          <span>9:41</span>
+          <span>LTE 100</span>
+        </div>
+
+        <section class="view dark active" data-view="welcome">
+          <div class="hero">
+            <div class="hero-content">
+              <div class="eyebrow">Court Method</div>
+              <h1>Private coaching, refined.</h1>
+              <p>Premium tennis lessons and personal video feedback for players who want a sharper technical eye.</p>
+              <div class="cta-row">
+                <button data-go="home">Enter the club</button>
+                <button class="secondary" data-go="subscribe">View membership</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" data-view="home">
+          <div class="topbar">
+            <div>
+              <div class="brand">Court Method</div>
+              <p>Intermediate member</p>
+            </div>
+            <div class="avatar">TP</div>
+          </div>
+
+          <div class="atelier-panel">
+            <div class="eyebrow">Today's session</div>
+            <h2>Serve rhythm before power.</h2>
+            <p>Build a calmer motion and a cleaner trophy position.</p>
+            <div class="stats">
+              <div class="stat"><strong>54%</strong><span>Path</span></div>
+              <div class="stat"><strong>24h</strong><span>Reply</span></div>
+              <div class="stat"><strong>1:1</strong><span>Review</span></div>
+            </div>
+          </div>
+
+          <div class="section-title">
+            <h2>Training library</h2>
+            <span class="small-link">All lessons</span>
+          </div>
+          <div class="tabs">
+            <div class="tab active">Serve</div>
+            <div class="tab">Forehand</div>
+            <div class="tab">Backhand</div>
+            <div class="tab">Footwork</div>
+          </div>
+
+          <article class="card lesson" role="button" tabindex="0" data-go="lesson">
+            <div class="thumb"><div class="play">Play</div></div>
+            <div>
+              <h3>Serve rhythm and trophy position</h3>
+              <p>8 minute private lesson</p>
+              <div class="meta">
+                <span class="pill">Technique</span>
+                <span class="pill">Member</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card lesson" role="button" tabindex="0" data-go="lesson">
+            <div class="thumb alt"><div class="play">Play</div></div>
+            <div>
+              <h3>Forehand contact point</h3>
+              <p>Video and written cue sheet</p>
+              <div class="meta">
+                <span class="pill">Forehand</span>
+                <span class="pill">Member</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card lesson" role="button" tabindex="0" data-go="upload">
+            <div class="thumb"><div class="play">Send</div></div>
+            <div>
+              <h3>Request a private review</h3>
+              <p>Submit a video and receive coach feedback within 24 hours.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" data-view="lesson">
+          <div class="topbar">
+            <button class="icon" data-go="home" aria-label="Back">‹</button>
+            <div class="brand">Serve atelier</div>
+            <button class="icon" data-go="upload" aria-label="Submit video">+</button>
+          </div>
+          <div class="video-panel"><span>Play</span></div>
+          <div class="eyebrow">Technique lesson</div>
+          <h2>Serve rhythm and trophy position</h2>
+          <p>A focused lesson on balance, timing, and how to build a repeatable motion before adding pace.</p>
+          <div class="meta">
+            <span class="pill">8 min</span>
+            <span class="pill">Intermediate</span>
+            <span class="pill">Member</span>
+          </div>
+          <div class="section-title">
+            <h2>Coach cues</h2>
+          </div>
+          <div class="card">
+            <h3>Start slower than instinct</h3>
+            <p>Tempo gives the body time to load. Power comes later.</p>
+          </div>
+          <div class="card">
+            <h3>Hold the trophy position</h3>
+            <p>Feel the left arm stay high before driving upward into contact.</p>
+          </div>
+          <div class="cta-row">
+            <button data-go="upload">Send my serve for review</button>
+          </div>
+        </section>
+
+        <section class="view dark" data-view="subscribe">
+          <div class="membership">
+            <div class="topbar">
+              <button class="icon" data-go="welcome" aria-label="Back">‹</button>
+              <div class="brand">Membership</div>
+              <div></div>
+            </div>
+            <div class="eyebrow">Members club</div>
+            <h1>Training access with a private line to the coach.</h1>
+            <p>Structured lessons are included. Personal reviews are purchased only when you want individual correction.</p>
+            <div class="membership-card">
+              <h3>Monthly membership</h3>
+              <div class="price">$19</div>
+              <p>per month</p>
+              <div class="checklist">
+                <div class="check"><strong>✓</strong><span>Premium video library</span></div>
+                <div class="check"><strong>✓</strong><span>Short tactical and technical articles</span></div>
+                <div class="check"><strong>✓</strong><span>Private feedback available as add-on</span></div>
+              </div>
+              <button data-go="home">Start membership</button>
+            </div>
+            <div class="membership-card">
+              <h3>Private review</h3>
+              <div class="price">$29</div>
+              <p>per submitted video, with response expected within 24 hours.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" data-view="upload">
+          <div class="topbar">
+            <button class="icon" data-go="home" aria-label="Back">‹</button>
+            <div class="brand">Private review</div>
+            <div></div>
+          </div>
+          <div class="eyebrow">Coach submission</div>
+          <h2>Send your stroke for review</h2>
+          <p>Choose the technique and add the detail you want the coach to focus on.</p>
+          <div class="tabs">
+            <div class="tab active">Serve</div>
+            <div class="tab">Forehand</div>
+            <div class="tab">Backhand</div>
+          </div>
+          <div class="upload-box">
+            <div>
+              <h3>Record or upload match footage</h3>
+              <p>Best with full body, ball contact, and court position visible.</p>
+            </div>
+          </div>
+          <textarea class="field">I want feedback on my serve rhythm and contact point.</textarea>
+          <div class="card">
+            <h3>Private review add-on</h3>
+            <p>$29. Expected response within 24 hours.</p>
+          </div>
+          <div class="cta-row">
+            <button data-go="status">Pay and submit</button>
+          </div>
+        </section>
+
+        <section class="view" data-view="status">
+          <div class="topbar">
+            <button class="icon" data-go="home" aria-label="Back">‹</button>
+            <div class="brand">Review status</div>
+            <div></div>
+          </div>
+          <div class="eyebrow">Submitted</div>
+          <h2>Your serve video is with the coach</h2>
+          <p>Expected response within 24 hours. The review will focus on rhythm, balance, and contact point.</p>
+          <div class="timeline">
+            <div class="step">
+              <div class="dot">✓</div>
+              <div>
+                <h3>Video received</h3>
+                <p>Today, 10:14</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="dot">2</div>
+              <div>
+                <h3>Coach review</h3>
+                <p>Your technique is being reviewed against the serve lesson cues.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="dot">3</div>
+              <div>
+                <h3>Feedback release</h3>
+                <p>You will receive a notification when the response is ready.</p>
+              </div>
+            </div>
+          </div>
+          <div class="cta-row">
+            <button data-go="feedback">Preview coach reply</button>
+          </div>
+        </section>
+
+        <section class="view" data-view="feedback">
+          <div class="topbar">
+            <button class="icon" data-go="status" aria-label="Back">‹</button>
+            <div class="brand">Coach reply</div>
+            <div></div>
+          </div>
+          <div class="video-panel"><span>Reply</span></div>
+          <div class="eyebrow">Coach Martin</div>
+          <h2>Your toss is drifting behind you</h2>
+          <p>The rhythm is controlled, but the contact point drops because the toss lands slightly behind your hitting shoulder.</p>
+          <div class="coach-note">
+            <h3>Priority correction</h3>
+            <p>Place the toss more in front and keep the left arm extended for half a second longer before driving upward.</p>
+          </div>
+          <div class="section-title">
+            <h2>Assigned lesson</h2>
+          </div>
+          <article class="card lesson" role="button" tabindex="0" data-go="lesson">
+            <div class="thumb"><div class="play">Play</div></div>
+            <div>
+              <h3>Serve rhythm and trophy position</h3>
+              <p>Rewatch with the coach note in mind.</p>
+            </div>
+          </article>
+        </section>
+
+        <nav class="bottom-nav" aria-label="Prototype navigation">
+          <div class="nav-item active" role="button" tabindex="0" data-go="home"><span class="nav-icon">⌂</span><span>Home</span></div>
+          <div class="nav-item" role="button" tabindex="0" data-go="lesson"><span class="nav-icon">▶</span><span>Learn</span></div>
+          <div class="nav-item" role="button" tabindex="0" data-go="upload"><span class="nav-icon">＋</span><span>Submit</span></div>
+          <div class="nav-item" role="button" tabindex="0" data-go="status"><span class="nav-icon">✓</span><span>Review</span></div>
+        </nav>
+      </div>
+    </section>
+
+    <aside class="prototype-notes">
+      <div class="note-panel">
+        <h2>High-end direction</h2>
+        <p>This version shifts the product toward a private-club coaching membership: editorial imagery, restrained controls, brass accents, and quieter premium language.</p>
+      </div>
+      <div class="note-panel">
+        <h2>Tool path</h2>
+        <p>Use this prototype to align the experience. Once the positioning feels right, move the final visual system into Figma, then build the app with React Native and Expo.</p>
+        <div class="flow-list">
+          <span>1. Validate the premium flow</span>
+          <span>2. Design final screens in Figma</span>
+          <span>3. Build iOS with React Native + Expo</span>
+          <span>4. Build coach admin in Next.js</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const screen = document.querySelector(".screen");
+    const views = [...document.querySelectorAll(".view")];
+    const navItems = [...document.querySelectorAll(".nav-item")];
+    const bottomNav = document.querySelector(".bottom-nav");
+
+    function go(name) {
+      views.forEach((view) => {
+        view.classList.toggle("active", view.dataset.view === name);
+      });
+
+      navItems.forEach((item) => {
+        item.classList.toggle("active", item.dataset.go === name);
+      });
+
+      const active = document.querySelector(".view.active");
+      screen.classList.toggle("is-dark", active.classList.contains("dark"));
+      bottomNav.style.display = name === "welcome" || name === "subscribe" ? "none" : "grid";
+    }
+
+    document.addEventListener("click", (event) => {
+      const target = event.target.closest("[data-go]");
+      if (!target) return;
+      go(target.dataset.go);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const target = event.target.closest("[data-go]");
+      if (!target) return;
+      event.preventDefault();
+      go(target.dataset.go);
+    });
+
+    go("welcome");
+  </script>
+</body>
+</html>
